@@ -1,0 +1,619 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- SEO и мета-теги для Яндекс Директ и Google Ads -->
+    <title>SparkMatch — Сайт серьезных знакомств и общения</title>
+    <meta name="description" content="Бесплатный сайт знакомств рядом с вами. Умный подбор по интересам, проверенные анкеты, удобный чат и подарки.">
+    <meta name="keywords" content="знакомства, сайт знакомств, найти пару, общение, любовь, свидания">
+    <meta property="og:title" content="SparkMatch — Найди свою пару сегодня">
+    <meta property="og:description" content="Тысячи реальных анкет. Регистрируйся бесплатно!">
+    <meta property="og:type" content="website">
+    
+    <style>
+        :root {
+            --primary: #ff4757;
+            --primary-hover: #ff6b81;
+            --bg: #f1f2f6;
+            --card-bg: #ffffff;
+            --text: #2f3542;
+            --text-light: #747d8c;
+            --border: #dfe4ea;
+            --shadow: 0 10px 25px rgba(0,0,0,0.08);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        body { background: var(--bg); color: var(--text); line-height: 1.6; }
+
+        /* Шапка */
+        header {
+            background: var(--card-bg);
+            padding: 15px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .logo { font-size: 24px; font-weight: 800; color: var(--primary); text-decoration: none; display: flex; align-items: center; gap: 8px; }
+        nav { display: flex; gap: 10px; flex-wrap: wrap; }
+        
+        /* Кнопки */
+        button {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.2s;
+            font-size: 14px;
+        }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+        .btn-outline:hover { background: var(--bg); }
+        .btn-admin { background: #2f3542; color: white; }
+
+        /* Основной контейнер */
+        .container { max-width: 1200px; margin: 20px auto; padding: 0 15px; }
+
+        /* Фильтры */
+        .filters {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            margin-bottom: 25px;
+        }
+        .filter-group { display: flex; flex-direction: column; gap: 5px; }
+        .filter-group label { font-size: 12px; color: var(--text-light); font-weight: 600; }
+        input, select, textarea {
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+        }
+        input:focus, select:focus { border-color: var(--primary); }
+
+        /* Сетка анкет */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+            gap: 20px;
+        }
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: transform 0.2s;
+            display: flex;
+            flex-direction: column;
+        }
+        .card:hover { transform: translateY(-5px); }
+        .card-img {
+            width: 100%;
+            height: 280px;
+            object-fit: cover;
+            background: #ced6e0;
+        }
+        .card-body { padding: 15px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between; }
+        .card-title { font-size: 18px; font-weight: 700; margin-bottom: 5px; }
+        .card-meta { font-size: 13px; color: var(--text-light); margin-bottom: 10px; }
+        .card-bio { font-size: 14px; margin-bottom: 15px; color: #57606f; }
+        .card-actions { display: flex; justify-content: space-between; gap: 5px; border-top: 1px solid var(--border); padding-top: 12px; }
+        .action-btn { flex: 1; padding: 8px; font-size: 16px; border-radius: 8px; background: var(--bg); }
+        .action-btn.liked { background: #ffeaa7; color: #d63031; }
+
+        /* Модальные окна */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+        .close-modal { position: absolute; top: 15px; right: 20px; font-size: 24px; cursor: pointer; color: var(--text-light); }
+
+        /* Чат */
+        .chat-box {
+            height: 300px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px;
+            overflow-y: auto;
+            margin: 15px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background: #f8f9fa;
+        }
+        .msg { padding: 8px 12px; border-radius: 12px; max-width: 80%; font-size: 14px; }
+        .msg.me { background: var(--primary); color: white; align-self: flex-end; }
+        .msg.them { background: white; border: 1px solid var(--border); align-self: flex-start; }
+
+        /* Блок рассылки и подвал */
+        .newsletter {
+            background: linear-gradient(135deg, #ff4757, #ff6b81);
+            color: white;
+            padding: 30px;
+            border-radius: 16px;
+            margin: 40px 0 20px;
+            text-align: center;
+        }
+        .newsletter-form { display: flex; justify-content: center; gap: 10px; margin-top: 15px; flex-wrap: wrap; }
+        .newsletter input { width: 280px; border: none; }
+        
+        footer {
+            background: var(--card-bg);
+            padding: 30px 5%;
+            margin-top: 40px;
+            border-top: 1px solid var(--border);
+            font-size: 13px;
+            color: var(--text-light);
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        .footer-links a { color: var(--text-light); text-decoration: none; margin-right: 15px; cursor: pointer; }
+        .footer-links a:hover { color: var(--primary); }
+        
+        /* Уведомления */
+        #toast {
+            position: fixed; bottom: 20px; right: 20px;
+            background: #2f3542; color: white;
+            padding: 12px 20px; border-radius: 8px;
+            display: none; z-index: 2000;
+            box-shadow: var(--shadow);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <a href="#" class="logo">❤️ SparkMatch</a>
+        <nav>
+            <button class="btn-outline" onclick="openModal('profileModal')">👤 Моя анкета</button>
+            <button class="btn-outline" onclick="generateMoreUsers()">➕ Загрузить еще анкеты</button>
+            <button class="btn-admin" onclick="openAdmin()">⚙️ Админка</button>
+        </nav>
+    </header>
+
+    <div class="container">
+        <!-- Фильтры поиска -->
+        <div class="filters">
+            <div class="filter-group">
+                <label>Кого ищем?</label>
+                <select id="filterGender" onchange="renderUsers()">
+                    <option value="all">Всех</option>
+                    <option value="female">Девушек</option>
+                    <option value="male">Парней</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Возраст от</label>
+                <input type="number" id="filterAgeMin" value="18" min="18" max="99" style="width: 80px;" onchange="renderUsers()">
+            </div>
+            <div class="filter-group">
+                <label>Возраст до</label>
+                <input type="number" id="filterAgeMax" value="60" min="18" max="99" style="width: 80px;" onchange="renderUsers()">
+            </div>
+            <div class="filter-group">
+                <label>Город</label>
+                <input type="text" id="filterCity" placeholder="Любой город..." oninput="renderUsers()">
+            </div>
+        </div>
+
+        <!-- Сетка анкет -->
+        <div class="grid" id="usersGrid"></div>
+
+        <!-- Официальная подписка на рассылку -->
+        <div class="newsletter">
+            <h2>💌 Подпишитесь на подборку лучших анкет и акции</h2>
+            <p>Официальная рассылка новых симпатий и бонусных подарков. Никакого спама.</p>
+            <form class="newsletter-form" onsubmit="subscribeNewsletter(event)">
+                <input type="email" id="subEmail" placeholder="Ваш E-mail" required>
+                <button type="submit" class="btn-admin">Подписаться</button>
+            </form>
+            <div style="margin-top: 10px; font-size: 12px;">
+                <label><input type="checkbox" required> Я согласен с <u style="cursor:pointer" onclick="openModal('ofertaModal')">Договором оферты</u> и политикой рассылок</label>
+            </div>
+        </div>
+    </div>
+
+    <!-- Подвал с офертой и соцсетями для рекламы -->
+    <footer>
+        <div>
+            <strong>© 2026 SparkMatch</strong> — Сервис онлайн-знакомств.<br>
+            ИНН 0000000000 | ОГРН 0000000000000 (Данные для модерации Яндекс Директ и Google Ads)
+        </div>
+        <div class="footer-links">
+            <a onclick="openModal('ofertaModal')">Публичная оферта</a>
+            <a onclick="openModal('privacyModal')">Политика конфиденциальности</a>
+            <a href="https://vk.com" target="_blank">ВКонтакте</a>
+            <a href="https://t.me" target="_blank">Telegram</a>
+        </div>
+    </footer>
+
+    <!-- МОДАЛКА: Моя анкета -->
+    <div class="modal" id="profileModal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('profileModal')">&times;</span>
+            <h2>Моя анкета</h2>
+            <p style="font-size: 13px; color: var(--text-light); margin-bottom: 15px;">Ваша анкета появится в общей ленте.</p>
+            <form onsubmit="saveMyProfile(event)" style="display: flex; flex-direction: column; gap: 12px;">
+                <input type="text" id="myName" placeholder="Ваше имя" required>
+                <select id="myGender">
+                    <option value="male">Мужской</option>
+                    <option value="female">Женский</option>
+                </select>
+                <input type="number" id="myAge" placeholder="Возраст" min="18" max="99" required>
+                <input type="text" id="myCity" placeholder="Город" required>
+                <textarea id="myBio" placeholder="О себе и кого ищете..." rows="3" required></textarea>
+                <button type="submit" class="btn-primary">Сохранить и опубликовать</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- МОДАЛКА: Личный чат -->
+    <div class="modal" id="chatModal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('chatModal')">&times;</span>
+            <h3 id="chatUserName">Чат</h3>
+            <div class="chat-box" id="chatBox"></div>
+            <form onsubmit="sendMessage(event)" style="display: flex; gap: 10px;">
+                <input type="text" id="chatInput" placeholder="Напишите сообщение..." style="flex-grow: 1;" required>
+                <button type="submit" class="btn-primary">Отправить</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- МОДАЛКА: Подарки -->
+    <div class="modal" id="giftModal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('giftModal')">&times;</span>
+            <h3>Отправить подарок для <span id="giftUserName"></span></h3>
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 15px;">
+                <button class="btn-outline" onclick="sendGift('🌹 Роза')">🌹 Роза</button>
+                <button class="btn-outline" onclick="sendGift('🧸 Мишка')">🧸 Мишка</button>
+                <button class="btn-outline" onclick="sendGift('💎 Бриллиант')">💎 Бриллиант</button>
+                <button class="btn-outline" onclick="sendGift('☕ Кофе')">☕ Кофе</button>
+                <button class="btn-outline" onclick="sendGift('🥂 Шампанское')">🥂 Шампанское</button>
+                <button class="btn-outline" onclick="sendGift('👑 Корона')">👑 Корона</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДАЛКА: Админ-панель -->
+    <div class="modal" id="adminModal">
+        <div class="modal-content" style="max-width: 700px;">
+            <span class="close-modal" onclick="closeModal('adminModal')">&times;</span>
+            <h2>⚙️ Панель администратора</h2>
+            <p style="font-size: 13px; color: var(--text-light); margin-bottom: 15px;">Управление базой анкет и рассылками</p>
+            
+            <div style="background: var(--bg); padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                <h4>📢 Сделать рассылку подписчикам (<span id="subCount">0</span> чел.)</h4>
+                <div style="display: flex; gap: 10px; margin-top: 10px;">
+                    <input type="text" id="broadcastText" placeholder="Текст рассылки..." style="flex-grow: 1;">
+                    <button class="btn-primary" onclick="sendBroadcast()">Разослать</button>
+                </div>
+            </div>
+
+            <h4>Список анкет в базе (<span id="totalUsersCount">0</span>):</h4>
+            <div id="adminUsersList" style="max-height: 250px; overflow-y: auto; margin-top: 10px; border: 1px solid var(--border); border-radius: 8px; padding: 10px;"></div>
+            
+            <button class="btn-outline" style="margin-top: 15px; color: red;" onclick="resetDatabase()">Сбросить демо-базу</button>
+        </div>
+    </div>
+
+    <!-- МОДАЛКА: Оферта -->
+    <div class="modal" id="ofertaModal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('ofertaModal')">&times;</span>
+            <h3>Публичная оферта</h3>
+            <p style="font-size: 13px; margin-top: 10px;">
+                1. Настоящий документ является официальным предложением (публичной офертой) сервиса SparkMatch.<br><br>
+                2. Регистрируясь на сайте, Пользователь подтверждает, что ему исполнилось 18 лет.<br><br>
+                3. Пользователь дает согласие на обработку персональных данных и получение информационных рассылок на указанный E-mail.<br><br>
+                4. Администрация оставляет за собой право удалять анкеты, нарушающие правила сервиса.
+            </p>
+        </div>
+    </div>
+
+    <!-- МОДАЛКА: Политика -->
+    <div class="modal" id="privacyModal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('privacyModal')">&times;</span>
+            <h3>Политика конфиденциальности</h3>
+            <p style="font-size: 13px; margin-top: 10px;">
+                Мы защищаем ваши персональные данные в соответствии с законодательством (152-ФЗ). Данные анкет и переписка не передаются третьим лицам без вашего согласия.
+            </p>
+        </div>
+    </div>
+
+    <div id="toast">Уведомление</div>
+
+    <!-- ЛОГИКА САЙТА (JavaScript) -->
+    <script>
+        // Стартовая база анкет (сохраняется в памяти браузера localStorage)
+        const defaultUsers = [
+            { id: 1, name: "Алина", gender: "female", age: 24, city: "Москва", bio: "Люблю кофе, путешествия и вечерние прогулки.", img: "https://unsplash.com", liked: false, gifts: [] },
+            { id: 2, name: "Максим", gender: "male", age: 29, city: "Санкт-Петербург", bio: "Занимаюсь спортом, ищу девушку для серьезных отношений.", img: "https://unsplash.com", liked: false, gifts: [] },
+            { id: 3, name: "Елена", gender: "female", age: 27, city: "Казань", bio: "Дизайнер. Обожаю кино и вкусную еду.", img: "https://unsplash.com", liked: false, gifts: [] },
+            { id: 4, name: "Дмитрий", gender: "male", age: 32, city: "Йошкар-Ола", bio: "Работаю в IT, в свободное время играю на гитаре.", img: "https://unsplash.com", liked: false, gifts: [] }
+        ];
+
+        let users = JSON.parse(localStorage.getItem('dating_users')) || defaultUsers;
+        let chats = JSON.parse(localStorage.getItem('dating_chats')) || {};
+        let subscribers = JSON.parse(localStorage.getItem('dating_subs')) || ['test@example.com'];
+        let currentChatUserId = null;
+        let currentGiftUserId = null;
+
+        function saveData() {
+            localStorage.setItem('dating_users', JSON.stringify(users));
+            localStorage.setItem('dating_chats', JSON.stringify(chats));
+            localStorage.setItem('dating_subs', JSON.stringify(subscribers));
+        }
+
+        function showToast(text) {
+            const toast = document.getElementById('toast');
+            toast.innerText = text;
+            toast.style.display = 'block';
+            setTimeout(() => { toast.style.display = 'none'; }, 3000);
+        }
+
+        // Отрисовка анкет
+        function renderUsers() {
+            const grid = document.getElementById('usersGrid');
+            const genderFilter = document.getElementById('filterGender').value;
+            const ageMin = parseInt(document.getElementById('filterAgeMin').value) || 18;
+            const ageMax = parseInt(document.getElementById('filterAgeMax').value) || 99;
+            const cityFilter = document.getElementById('filterCity').value.toLowerCase();
+
+            grid.innerHTML = '';
+
+            const filtered = users.filter(u => {
+                if (genderFilter !== 'all' && u.gender !== genderFilter) return false;
+                if (u.age < ageMin || u.age > ageMax) return false;
+                if (cityFilter && !u.city.toLowerCase().includes(cityFilter)) return false;
+                return true;
+            });
+
+            filtered.forEach(user => {
+                const giftsHtml = user.gifts && user.gifts.length > 0 
+                    ? `<div style="font-size: 12px; margin-bottom: 8px;">Подарки: ${user.gifts.join(' ')}</div>` 
+                    : '';
+
+                grid.innerHTML += `
+                    <div class="card">
+                        <img src="${user.img}" alt="${user.name}" class="card-img">
+                        <div class="card-body">
+                            <div>
+                                <div class="card-title">${user.name}, ${user.age}</div>
+                                <div class="card-meta">📍 ${user.city}</div>
+                                <div class="card-bio">${user.bio}</div>
+                                ${giftsHtml}
+                            </div>
+                            <div class="card-actions">
+                                <button class="action-btn ${user.liked ? 'liked' : ''}" onclick="toggleLike(${user.id})" title="Лайк">❤️</button>
+                                <button class="action-btn" onclick="openChat(${user.id})" title="Написать">💬</button>
+                                <button class="action-btn" onclick="openGift(${user.id})" title="Подарок">🎁</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // Бесконечная генерация новых анкет
+        function generateMoreUsers() {
+            const namesF = ["Анна", "Виктория", "Мария", "София", "Дарья", "Ксения", "Полина"];
+            const namesM = ["Александр", "Артем", "Иван", "Кирилл", "Михаил", "Сергей", "Андрей"];
+            const cities = ["Москва", "Санкт-Петербург", "Казань", "Екатеринбург", "Новосибирск", "Сочи"];
+            const bios = ["Ищу приятное общение.", "Люблю активный отдых и горы.", "Давай сходим в кино?", "В поиске родственной души."];
+
+            for (let i = 0; i < 4; i++) {
+                const isFemale = Math.random() > 0.5;
+                const name = isFemale ? namesF[Math.floor(Math.random() * namesF.length)] : namesM[Math.floor(Math.random() * namesM.length)];
+                const imgNum = Math.floor(Math.random() * 70) + 1;
+                const genderPath = isFemale ? 'women' : 'men';
+                
+                users.push({
+                    id: Date.now() + i,
+                    name: name,
+                    gender: isFemale ? 'female' : 'male',
+                    age: Math.floor(Math.random() * 22) + 19,
+                    city: cities[Math.floor(Math.random() * cities.length)],
+                    bio: bios[Math.floor(Math.random() * bios.length)],
+                    img: `https://randomuser.me{genderPath}/${imgNum}.jpg`,
+                    liked: false,
+                    gifts: []
+                });
+            }
+            saveData();
+            renderUsers();
+            showToast("Загружены новые анкеты!");
+        }
+
+        // Лайки
+        function toggleLike(id) {
+            const user = users.find(u => u.id === id);
+            user.liked = !user.liked;
+            saveData();
+            renderUsers();
+            if (user.liked) showToast(`Вы поставили лайк пользователю ${user.name}!`);
+        }
+
+        // Чат
+        function openChat(id) {
+            currentChatUserId = id;
+            const user = users.find(u => u.id === id);
+            document.getElementById('chatUserName').innerText = `Чат с ${user.name}`;
+            renderMessages();
+            openModal('chatModal');
+        }
+
+        function renderMessages() {
+            const box = document.getElementById('chatBox');
+            box.innerHTML = '';
+            const userMsgs = chats[currentChatUserId] || [];
+            userMsgs.forEach(m => {
+                box.innerHTML += `<div class="msg ${m.sender}">${m.text}</div>`;
+            });
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function sendMessage(e) {
+            e.preventDefault();
+            const input = document.getElementById('chatInput');
+            const text = input.value.trim();
+            if (!text) return;
+
+            if (!chats[currentChatUserId]) chats[currentChatUserId] = [];
+            chats[currentChatUserId].push({ sender: 'me', text: text });
+            input.value = '';
+            saveData();
+            renderMessages();
+
+            // Имитация ответа собеседника
+            setTimeout(() => {
+                const replies = ["Привет! Как твои дела?", "Очень приятно познакомиться 😊", "Интересно! Расскажи подробнее.", "Давай пообщаемся!"];
+                const randomReply = replies[Math.floor(Math.random() * replies.length)];
+                chats[currentChatUserId].push({ sender: 'them', text: randomReply });
+                saveData();
+                if (document.getElementById('chatModal').classList.contains('active')) {
+                    renderMessages();
+                }
+            }, 1000);
+        }
+
+        // Подарки
+        function openGift(id) {
+            currentGiftUserId = id;
+            const user = users.find(u => u.id === id);
+            document.getElementById('giftUserName').innerText = user.name;
+            openModal('giftModal');
+        }
+
+        function sendGift(giftEmoji) {
+            const user = users.find(u => u.id === currentGiftUserId);
+            if (!user.gifts) user.gifts = [];
+            user.gifts.push(giftEmoji);
+            saveData();
+            renderUsers();
+            closeModal('giftModal');
+            showToast(`Подарок ${giftEmoji} отправлен для ${user.name}!`);
+        }
+
+        // Создание своей анкеты
+        function saveMyProfile(e) {
+            e.preventDefault();
+            const name = document.getElementById('myName').value;
+            const gender = document.getElementById('myGender').value;
+            const age = parseInt(document.getElementById('myAge').value);
+            const city = document.getElementById('myCity').value;
+            const bio = document.getElementById('myBio').value;
+
+            users.unshift({
+                id: Date.now(),
+                name, gender, age, city, bio,
+                img: "https://unsplash.com",
+                liked: false,
+                gifts: []
+            });
+
+            saveData();
+            renderUsers();
+            closeModal('profileModal');
+            showToast("Ваша анкета опубликована!");
+        }
+
+        // Подписка на рассылку
+        function subscribeNewsletter(e) {
+            e.preventDefault();
+            const email = document.getElementById('subEmail').value;
+            if (!subscribers.includes(email)) {
+                subscribers.push(email);
+                saveData();
+            }
+            document.getElementById('subEmail').value = '';
+            showToast("Вы успешно подписались на рассылку!");
+        }
+
+        // Админка
+        function openAdmin() {
+            const pass = prompt("Введите пароль администратора (для теста введите: 1234):");
+            if (pass !== "1234") {
+                alert("Неверный пароль!");
+                return;
+            }
+            document.getElementById('subCount').innerText = subscribers.length;
+            document.getElementById('totalUsersCount').innerText = users.length;
+            
+            const list = document.getElementById('adminUsersList');
+            list.innerHTML = '';
+            users.forEach(u => {
+                list.innerHTML += `
+                    <div style="display:flex; justify-content:space-between; align-items:center; padding:8px; border-bottom:1px solid #eee;">
+                        <span><strong>${u.name}</strong> (${u.age}, ${u.city})</span>
+                        <button class="btn-outline" style="padding:4px 8px; color:red;" onclick="deleteUser(${u.id})">Удалить</button>
+                    </div>
+                `;
+            });
+            openModal('adminModal');
+        }
+
+        function deleteUser(id) {
+            users = users.filter(u => u.id !== id);
+            saveData();
+            renderUsers();
+            openAdmin(); // обновить список
+            showToast("Анкета удалена");
+        }
+
+        function sendBroadcast() {
+            const text = document.getElementById('broadcastText').value;
+            if (!text) return;
+            document.getElementById('broadcastText').value = '';
+            showToast(`Рассылка отправлена ${subscribers.length} подписчикам!`);
+        }
+
+        function resetDatabase() {
+            localStorage.clear();
+            location.reload();
+        }
+
+        // Управление окнами
+        function openModal(id) { document.getElementById(id).classList.add('active'); }
+        function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+        // Запуск при загрузке
+        renderUsers();
+    </script>
+</body>
+</html>
